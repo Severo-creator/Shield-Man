@@ -96,6 +96,8 @@ O exemplo de console usa objetos em memória. A aplicação inclui repositórios
 
 O projeto inclui configuração Quarkus e migrações para mestre, escudo e conteúdos. A V2 prepara tabelas para NavInfo, painel, contêineres, documentos, tabelas de consulta e sorteio, nomes e sobrenomes. Consulte [o esquema e os testes das migrações](docs/esquema-banco.md). As classes de domínio continuam sem dependências de framework. O próximo passo é implementar os adaptadores e rotas dos conteúdos: a existência das novas tabelas ainda não faz o Java salvar os conteúdos automaticamente.
 
+As tabelas dos conteúdos também possuem entidades JPA em `infra/persistence`, com relacionamentos e chaves compostas compatíveis com a V2. Os mapeamentos permitem gravar os registros pelo Hibernate, mas ainda precisam ser conectados aos objetos de domínio e aos casos de uso da API.
+
 ## Repositórios e caso de uso de consulta
 
 As interfaces ficam em `domain/repository`, junto ao domínio. Os objetos e regras ficam em `domain/model`, e os casos de uso em `application`. As implementações PostgreSQL ficam em `infra/persistence` e são os beans CDI usados na aplicação. As implementações em mapas ficam em `infra/memory`, sem anotações CDI: os testes as instanciam diretamente. Ambas salvam apenas o cadastro do mestre e o cadastro do escudo; a gravação dos escudos é feita separadamente da gravação do mestre. Veja [a organização das camadas e como conferir os imports](docs/arquitetura.md).

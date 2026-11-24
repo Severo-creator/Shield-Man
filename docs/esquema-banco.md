@@ -54,6 +54,20 @@ docker compose run --rm --no-deps -T -e SHIELDMAN_TEST_MIGRATIONS=true api mvn -
 
 O container de teste reutiliza as variáveis de conexão do serviço `api`. Em `mvn test` normal, os testes com PostgreSQL ficam desabilitados; os testes sem banco continuam disponíveis. A suíte também provoca violações reais das restrições para conferir o tratamento de erros descrito em `docs/validacao.md`.
 
-## Limite desta alteração
+## Entidades JPA dos conteúdos
 
-Criar tabelas não modifica o comportamento das classes Java. Os repositórios atuais continuam gravando apenas os cadastros de mestre e escudo. Ainda será necessário implementar mapeamentos JPA, reconstituição do domínio, repositórios e rotas dos conteúdos. Até essa implementação, recuperar um escudo continua produzindo painel e NavInfo vazios em memória.
+As 16 tabelas do esquema têm entidades em `src/main/java/com/equipe/shieldman/infra/persistence`: `MestreJpa`, `EscudoJpa`, `NavInfoJpa`, `PainelJpa`, `InfogramaJpa`, `ContainerJpa`, `DocumentoJpa`, `TabelaJpa`, `TabelaRolavelJpa`, `LinhaJpa`, `ColunaJpa`, `ValorCampoJpa`, `ValorChanceJpa`, `BancoNomesJpa`, `NomeBancoJpa` e `SobrenomeBancoJpa`.
+
+`ValorCampoId` representa a chave composta de linha e coluna. `OrdemBancoId` identifica uma posição na lista de nomes ou sobrenomes, permitindo repetir um nome em posições distintas. Ambas implementam `equals` e `hashCode`. `TipoInfogramaJpa` guarda os quatro valores de tipo definidos na V2.
+
+Os mapeamentos de conteúdo escrevem as chaves estrangeiras pelos campos UUID. As associações são usadas para navegação e não escrevem as mesmas colunas novamente. Por exemplo, ao persistir um `ContainerJpa`, preencha `painelId`, `escudoId` e `infogramaId`; atribuir apenas `container.infograma` não grava o vínculo. As FKs compostas continuam garantindo que os registros pertençam ao mesmo escudo ou tabela.
+
+Os subtipos são registros complementares: um documento exige `InfogramaJpa` com tipo `DOCUMENTO` e `DocumentoJpa` com o mesmo UUID; uma tabela rolável exige registros em `infograma`, `tabela` e `tabela_rolavel`, com tipo `TABELA_ROLAVEL`. Esses conjuntos devem ser gravados em uma transação. A herança permanece no domínio; as classes JPA refletem as tabelas existentes.
+
+Não foi necessária uma V3: todas as tabelas e restrições desses mapeamentos já fazem parte da V2. V1 e V2 permanecem inalteradas, preservando os checksums do Flyway em bancos existentes.
+
+`MapeamentosJpaTest` verifica os relacionamentos sem banco. `MigracoesPostgresTest` também valida as entidades contra o esquema criado pelo Flyway e grava e consulta os quatro tipos de infograma, painel, contêiner, linhas, colunas, células, chances, nomes e sobrenomes. Confere ainda que remover um contêiner preserva seu conteúdo e que remover o escudo limpa os conteúdos em cascata. Execute-o com as variáveis `SHIELDMAN_TEST_MIGRATIONS=true`, `DB_URL`, `DB_USER` e `DB_PASSWORD` no terminal e `mvn '-Dtest=MigracoesPostgresTest' test`. Se o serviço `api` estiver habilitado no Compose, a alternativa em Docker da seção anterior também funciona.
+
+## Próxima etapa
+
+As entidades JPA permitem persistir diretamente esses registros. Os repositórios atuais da aplicação continuam gravando apenas os cadastros de mestre e escudo. Ainda será necessário implementar reconstituição do domínio, repositórios e rotas dos conteúdos. Até essa implementação, recuperar um escudo pela API continua produzindo painel e NavInfo vazios em memória.

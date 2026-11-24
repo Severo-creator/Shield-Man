@@ -30,6 +30,12 @@
     </dependencyManagement>
 
     <dependencies>
+        <!-- Necessário apenas para testar o Hibernate diretamente, fora do bootstrap Quarkus. -->
+        <dependency>
+            <groupId>net.bytebuddy</groupId>
+            <artifactId>byte-buddy</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-smallrye-openapi</artifactId>

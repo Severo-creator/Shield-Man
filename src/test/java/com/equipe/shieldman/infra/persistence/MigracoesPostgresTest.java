@@ -84,6 +84,126 @@ class MigracoesPostgresTest {
     }
 
     @Test
+    void entidadesJpaValidamEsquemaEGravamTodosOsTiposDeConteudo() {
+        flyway("latest").migrate();
+        var registro = new org.hibernate.boot.registry.StandardServiceRegistryBuilder()
+                .applySetting("hibernate.connection.url", System.getenv("DB_URL"))
+                .applySetting("hibernate.connection.username", System.getenv("DB_USER"))
+                .applySetting("hibernate.connection.password", System.getenv("DB_PASSWORD"))
+                .applySetting("hibernate.default_schema", schema)
+                .applySetting("hibernate.cache.use_second_level_cache", false)
+                .applySetting("hibernate.cache.use_query_cache", false)
+                .applySetting("hibernate.hbm2ddl.auto", "validate").build();
+        try (var factory = MapeamentosJpaTest.fontes(registro).buildMetadata().buildSessionFactory();
+             var session = factory.openSession()) {
+            var tx = session.beginTransaction();
+            try {
+                var mestre = new MestreJpa();
+                mestre.id = UUID.randomUUID(); mestre.nome = "Mestre JPA";
+                gravar(session, mestre);
+                var escudo = new EscudoJpa();
+                escudo.id = UUID.randomUUID(); escudo.nome = "Escudo JPA"; escudo.mestre = mestre;
+                gravar(session, escudo);
+                var nav = new NavInfoJpa(); nav.escudoId = escudo.id;
+                gravar(session, nav);
+                var painel = new PainelJpa(); painel.id = UUID.randomUUID(); painel.escudoId = escudo.id;
+                gravar(session, painel);
+
+                var notas = infograma(escudo.id, 0, TipoInfogramaJpa.DOCUMENTO);
+                gravar(session, notas);
+                var documento = new DocumentoJpa(); documento.infogramaId = notas.id; documento.texto = "Anotações";
+                gravar(session, documento);
+                var bloco = new ContainerJpa();
+                bloco.id = UUID.randomUUID(); bloco.painelId = painel.id; bloco.escudoId = escudo.id;
+                bloco.infogramaId = notas.id; bloco.x = 20; bloco.y = 40; bloco.largura = 240; bloco.altura = 160;
+                gravar(session, bloco);
+
+                var comum = infograma(escudo.id, 1, TipoInfogramaJpa.TABELA);
+                gravar(session, comum);
+                var tabela = new TabelaJpa(); tabela.infogramaId = comum.id;
+                gravar(session, tabela);
+                var sorteio = infograma(escudo.id, 2, TipoInfogramaJpa.TABELA_ROLAVEL);
+                gravar(session, sorteio);
+                var base = new TabelaJpa(); base.infogramaId = sorteio.id; base.tipo = TipoInfogramaJpa.TABELA_ROLAVEL;
+                gravar(session, base);
+                var rolavel = new TabelaRolavelJpa(); rolavel.tabelaId = sorteio.id;
+                gravar(session, rolavel);
+                var linha = new LinhaJpa(); linha.id = UUID.randomUUID(); linha.tabelaId = sorteio.id;
+                gravar(session, linha);
+                var coluna = new ColunaJpa(); coluna.id = UUID.randomUUID(); coluna.tabelaId = sorteio.id; coluna.titulo = "Encontro";
+                gravar(session, coluna);
+                var campo = new ValorCampoJpa(); campo.id = new ValorCampoId(linha.id, coluna.id);
+                campo.tabelaId = sorteio.id; campo.campo = "Goblins";
+                gravar(session, campo);
+                var chance = new ValorChanceJpa(); chance.linhaId = linha.id; chance.tabelaId = sorteio.id;
+                chance.valorMinimo = 1; chance.valorMaximo = 6;
+                gravar(session, chance);
+
+                var nomes = infograma(escudo.id, 3, TipoInfogramaJpa.BANCO_NOMES);
+                gravar(session, nomes);
+                var banco = new BancoNomesJpa(); banco.infogramaId = nomes.id;
+                gravar(session, banco);
+                for (int ordem = 0; ordem < 2; ordem++) {
+                    var nome = new NomeBancoJpa(); nome.id = new OrdemBancoId(nomes.id, ordem); nome.nome = "Aria";
+                    gravar(session, nome);
+                }
+                var sobrenome = new SobrenomeBancoJpa(); sobrenome.id = new OrdemBancoId(nomes.id, 0); sobrenome.sobrenome = "Silva";
+                gravar(session, sobrenome);
+                tx.commit();
+                session.clear();
+
+                var carregado = session.createQuery("select c from ContainerJpa c join fetch c.painel join fetch c.infograma", ContainerJpa.class)
+                        .getSingleResult();
+                assertEquals(painel.id, carregado.painel.id);
+                assertEquals(notas.id, carregado.infograma.id);
+                assertEquals(240, carregado.largura);
+                assertEquals("Anotações", session.find(DocumentoJpa.class, notas.id).texto);
+                assertEquals("Goblins", session.find(ValorCampoJpa.class, campo.id).campo);
+                assertEquals(6, session.find(ValorChanceJpa.class, linha.id).valorMaximo);
+                assertEquals("Aria", session.find(NomeBancoJpa.class, new OrdemBancoId(nomes.id, 1)).nome);
+                assertEquals("Silva", session.find(SobrenomeBancoJpa.class, sobrenome.id).sobrenome);
+                var celula = session.createQuery("select c from ValorCampoJpa c join fetch c.linha join fetch c.coluna", ValorCampoJpa.class)
+                        .getSingleResult();
+                assertEquals(linha.id, celula.linha.id);
+                assertEquals(coluna.id, celula.coluna.id);
+
+                tx = session.beginTransaction();
+                session.remove(carregado);
+                tx.commit();
+                session.clear();
+                assertNotNull(session.find(DocumentoJpa.class, notas.id), "Remover contêiner preserva conteúdo");
+                tx = session.beginTransaction();
+                session.remove(session.find(EscudoJpa.class, escudo.id));
+                tx.commit();
+                session.clear();
+                for (var entidade : MapeamentosJpaTest.ENTIDADES) {
+                    if (entidade != MestreJpa.class) {
+                        assertEquals(0L, session.createQuery("select count(e) from " + entidade.getSimpleName() + " e", Long.class)
+                                .getSingleResult(), entidade.getSimpleName());
+                    }
+                }
+            } catch (RuntimeException | AssertionError erro) {
+                if (tx.isActive()) { tx.rollback(); }
+                throw erro;
+            }
+        } finally {
+            org.hibernate.boot.registry.StandardServiceRegistryBuilder.destroy(registro);
+        }
+    }
+
+    private static void gravar(org.hibernate.Session session, Object entidade) {
+        session.persist(entidade);
+        session.flush();
+    }
+
+    private static InfogramaJpa infograma(UUID escudoId, int ordem, TipoInfogramaJpa tipo) {
+        var entidade = new InfogramaJpa();
+        entidade.id = UUID.randomUUID(); entidade.escudoId = escudoId;
+        entidade.ordem = ordem; entidade.tipo = tipo; entidade.titulo = tipo.name();
+        return entidade;
+    }
+
+    @Test
     void restricoesProtegemEscudoTipoPosicoesECelulas() throws SQLException {
         flyway("latest").migrate();
         executar("""
