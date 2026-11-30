@@ -15,6 +15,15 @@ public final class Documento extends Infograma {
         return texto;
     }
 
+    private Documento(java.util.UUID id, String titulo, String texto) {
+        super(id, titulo);
+        editarTexto(texto);
+    }
+
+    public static Documento reconstituir(java.util.UUID id, String titulo, String texto) {
+        return new Documento(id, titulo, texto);
+    }
+
     public void editarTexto(String texto) {
         this.texto = Objects.requireNonNull(texto, "Texto deve ser informado; pode ser vazio.");
     }

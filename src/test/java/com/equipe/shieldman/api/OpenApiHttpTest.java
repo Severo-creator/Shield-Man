@@ -45,7 +45,7 @@ class OpenApiHttpTest {
         assertEquals("ShieldMan API", spec.at("/info/title").asText());
         Set<String> ids = new HashSet<>();
         int operacoes = 0;
-        for (Class<?> resource : List.of(MestreResource.class, EscudoResource.class)) {
+        for (Class<?> resource : List.of(MestreResource.class, EscudoResource.class, ConteudoResource.class, NPCResource.class)) {
             String raiz = resource.getAnnotation(Path.class).value();
             for (var method : resource.getDeclaredMethods()) {
                 for (var annotation : method.getDeclaredAnnotations()) {
@@ -59,7 +59,8 @@ class OpenApiHttpTest {
                     assertFalse(operacao.path("operationId").asText().isBlank());
                     assertTrue(ids.add(operacao.get("operationId").asText()));
                     assertFalse(operacao.path("tags").isEmpty());
-                    String sucesso = switch (http) { case "post" -> "201"; case "delete" -> "204"; default -> "200"; };
+                    String sucesso = method.getName().startsWith("gerarNPC") ? "200"
+                            : switch (http) { case "post" -> "201"; case "delete" -> "204"; default -> "200"; };
                     JsonNode respostas = operacao.path("responses");
                     assertTrue(respostas.has(sucesso));
                     assertTrue(respostas.has("400"));
@@ -73,7 +74,7 @@ class OpenApiHttpTest {
                                     .path("application/problem+json").path("schema").path("$ref").asText());
                         }
                     }
-                    if (http.equals("post")) { assertTrue(respostas.path("201").path("headers").has("Location")); }
+                    if (sucesso.equals("201")) { assertTrue(respostas.path("201").path("headers").has("Location")); }
                     if (http.equals("delete")) { assertFalse(respostas.path("204").has("content")); }
                     if (http.equals("post") || http.equals("put")) {
                         assertTrue(operacao.path("requestBody").path("required").asBoolean());
@@ -83,7 +84,7 @@ class OpenApiHttpTest {
                 }
             }
         }
-        assertEquals(10, operacoes);
+        assertEquals(25, operacoes);
         assertTrue(spec.path("paths").path("/mestres/{id}").path("delete").path("responses").has("409"));
         assertTrue(spec.path("paths").path("/escudos").path("post").path("responses").has("404"));
     }

@@ -6,6 +6,7 @@ import jakarta.ws.rs.core.Application;
 
 @OpenAPIDefinition(info = @Info(title = "ShieldMan API", version = "1.0.0",
         description = "Cadastros de mestres e escudos. Listagens com filtros e paginação; "
-                + "erros em application/problem+json. Os conteúdos do painel ainda não possuem rotas de persistência."))
+                + "erros em application/problem+json. Biblioteca de informações (NavInfo), documentos, tabelas, "
+                + "bancos de nomes e blocos do painel com conteúdo, posição e tamanho persistidos."))
 public class ApiDocumentacao extends Application {
 }

@@ -49,7 +49,7 @@ As causas das exceções de persistência são inspecionadas: `23502` (NOT NULL)
 
 ## Testes
 
-`ValidacaoHttpTest` verifica os pedidos com Bean Validation, a configuração JSON e a conversão segura de estados SQL. Rode `mvn test` para executar os testes sem banco.
+`ValidacaoHttpTest` verifica os pedidos com Bean Validation, a configuração JSON e a conversão segura de estados SQL. A suíte completa é `mise run test` e inclui PostgreSQL temporário via Dev Services; para os testes de domínio e casos de uso sem banco, use `mise run test-unit`. Veja [o roteiro](testes.md).
 
 Para testar HTTP real e violações reais do PostgreSQL:
 

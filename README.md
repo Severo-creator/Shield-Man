@@ -72,7 +72,7 @@ A API valida os pedidos com Bean Validation e padroniza os erros como problem de
 
 ## Documentação interativa da API (T8)
 
-Com Docker Desktop iniciado, execute `docker compose up -d` (ou `mise run up`) e aguarde a API iniciar. Abra a [Swagger UI](http://localhost:8080/q/swagger-ui/) para consultar e executar as 10 operações de mestres e escudos pelo navegador.
+Com Docker Desktop iniciado, execute `docker compose up -d` (ou `mise run up`) e inicie a API com `mvn quarkus:dev` se o serviço `api` estiver desabilitado no Compose. Abra a [Swagger UI](http://localhost:8080/q/swagger-ui/) para consultar e executar as 25 operações de cadastros, informações, painel e geração de NPCs pelo navegador.
 
 A especificação está disponível em [OpenAPI YAML](http://localhost:8080/q/openapi) e [OpenAPI JSON](http://localhost:8080/q/openapi?format=json). Ela é gerada pelo `quarkus-smallrye-openapi` a partir das rotas, dos tipos Java, das validações e das anotações de documentação. Inclui UUIDs, limites da paginação, filtros, corpos de entrada, respostas e erros em `application/problem+json`.
 
@@ -80,7 +80,7 @@ A Swagger UI também fica disponível na aplicação empacotada. O build exporta
 
 ## Executar
 
-Com Java 21 e Maven configurados no terminal:
+Com Java 21 e Maven configurados no terminal e Docker Desktop aberto para os testes de integração:
 
 ```sh
 mvn test
@@ -88,19 +88,31 @@ mvn package
 java -cp target/classes com.equipe.shieldman.ExemploShieldMan
 ```
 
-Se usa o mise, também pode executar `mise run test` e `mise run build` com as tarefas já existentes. O serviço `java-build` do Docker Compose compila e executa os testes com `docker compose run --rm java-build`.
+Use `mise run test-unit` para domínio e casos de uso sem banco, `mise run test-architecture` para ArchUnit e `mise run test-integration` para PostgreSQL temporário. `mise run test` executa a suíte completa e exige Docker Desktop aberto; o Dev Services inicia o banco de teste automaticamente. Veja [o roteiro de testes, incluindo a falha proposital de arquitetura](docs/testes.md). O serviço `java-build`, quando habilitado no Compose, também pode compilar o projeto.
+
+## Integração contínua (T9)
+
+O [workflow CI](.github/workflows/ci.yml) executa automaticamente, em cada push e Pull Request, os três checks obrigatórios: `buf lint`, `go test ./...` e a suíte Java com PostgreSQL. O job Java inicia a API e o serviço Go para incluir também os testes HTTP, gRPC e de migrações, sem ignorar essas suítes. A publicação opcional de imagens no GHCR não foi incluída.
+
+Depois de enviar as alterações ao GitHub, abra a aba **Actions**, selecione **CI** e confira os três jobs verdes. Veja [o funcionamento, a configuração e os comandos locais](docs/ci.md).
+
+## Implantação com Neon e Render (T10)
+
+O projeto inclui uma imagem Docker da API, health checks e a configuração `render.yaml`. O [roteiro da implantação](docs/implantacao.md) explica como criar o PostgreSQL no Neon, aplicar as migrações com `mise run migrar`, configurar as variáveis secretas e publicar a API no Render. A [decisão de arquitetura](docs/decisoes/0002-implantacao-neon-render.md) registra as escolhas e os limites.
+
+As duas migrações foram aplicadas com sucesso no banco Neon, conforme o [registro da execução](docs/evidencias/migracao-neon.md). A publicação da API no Render ainda está pendente. Quando ela estiver disponível, registre aqui a URL real da API e da Swagger UI. As evidências e seu estado ficam em [docs/evidencias/README.md](docs/evidencias/README.md).
 
 ## Próxima etapa
 
 O exemplo de console usa objetos em memória. A aplicação inclui repositórios PostgreSQL e rotas para criar, consultar, listar, renomear e excluir mestres e escudos. Veja [as rotas e os exemplos no PowerShell](docs/api.md). Ainda não há telas ou autenticação. O vínculo entre mestre e escudo representa a propriedade no modelo, mas não substitui autorização na API.
 
-O projeto inclui configuração Quarkus e migrações para mestre, escudo e conteúdos. A V2 prepara tabelas para NavInfo, painel, contêineres, documentos, tabelas de consulta e sorteio, nomes e sobrenomes. Consulte [o esquema e os testes das migrações](docs/esquema-banco.md). As classes de domínio continuam sem dependências de framework. O próximo passo é implementar os adaptadores e rotas dos conteúdos: a existência das novas tabelas ainda não faz o Java salvar os conteúdos automaticamente.
+O projeto inclui configuração Quarkus e migrações para mestre, escudo e conteúdos. A V2 prepara tabelas para NavInfo, painel, contêineres, documentos, tabelas de consulta e sorteio, nomes e sobrenomes. Consulte [o esquema e os testes das migrações](docs/esquema-banco.md). As classes de domínio continuam sem dependências de framework.
 
-As tabelas dos conteúdos também possuem entidades JPA em `infra/persistence`, com relacionamentos e chaves compostas compatíveis com a V2. Os mapeamentos permitem gravar os registros pelo Hibernate, mas ainda precisam ser conectados aos objetos de domínio e aos casos de uso da API.
+As entidades JPA estão conectadas ao domínio e aos casos de uso dos conteúdos. Use `GET /escudos/{escudoId}/conteudo` para consultar o escudo com biblioteca e painel, ou as rotas de infogramas e contêineres para editar cada parte. Veja [os exemplos de documentos, tabelas, nomes e layout](docs/conteudos.md), seguindo o fluxo do protótipo HTML enviado. O HTML continua usando armazenamento local; sua conexão ao backend é uma etapa posterior.
 
 ## Repositórios e caso de uso de consulta
 
-As interfaces ficam em `domain/repository`, junto ao domínio. Os objetos e regras ficam em `domain/model`, e os casos de uso em `application`. As implementações PostgreSQL ficam em `infra/persistence` e são os beans CDI usados na aplicação. As implementações em mapas ficam em `infra/memory`, sem anotações CDI: os testes as instanciam diretamente. Ambas salvam apenas o cadastro do mestre e o cadastro do escudo; a gravação dos escudos é feita separadamente da gravação do mestre. Veja [a organização das camadas e como conferir os imports](docs/arquitetura.md).
+As interfaces ficam em `domain/repository`, junto ao domínio. Os objetos e regras ficam em `domain/model`, e os casos de uso em `application`. As implementações PostgreSQL ficam em `infra/persistence` e são os beans CDI usados na aplicação. As implementações em mapas ficam em `infra/memory`, sem anotações CDI: os testes as instanciam diretamente. Os repositórios de mestre e escudo cuidam dos cadastros; `ConteudoRepository` cuida da biblioteca e do painel. Veja [a organização das camadas e como conferir os imports](docs/arquitetura.md).
 
 Para testar sem banco, compartilhe um `BancoEmMemoria` entre os dois repositórios:
 
@@ -130,3 +142,9 @@ Inicialização: docker compose up -d ou mise run up.
 Verificação: docker compose ps e docker compose logs -f api.
 Encerramento: docker compose down, preservando o volume.
 Configuração: usuário shieldman, banco shieldman e senha padrão de desenvolvimento; substituição opcional por variáveis ou .env.
+
+O PostgreSQL do projeto usa a porta **5433 no computador** e 5432 dentro do Docker. A API executada pelo Maven conecta por padrão a `jdbc:postgresql://127.0.0.1:5433/shieldman`. Isso evita conflitos com outro PostgreSQL instalado no Windows ou no WSL. `DB_PORT` pode alterar a porta externa; `DB_URL` pode substituir a URL completa. Se houver uma `DB_URL` antiga no terminal ou na configuração da IDE, atualize-a para a porta correta. A troca da porta preserva o volume `shieldman-db`.
+
+## Domínio Go para geração de NPCs
+
+O módulo `service/gerador-nomes` expõe um servidor gRPC em `127.0.0.1:50051`, com `BancoNomes`, `PrimeiroNome`, `Sobrenome`, `Ocupacao`, `NPC` e `GeradorNPC`. Execute `docker compose up -d --build nomes` para iniciar e `docker compose run --rm testar-nomes` para realizar uma chamada real. Consulte [os modelos, regras, exemplos e comandos de teste](service/gerador-nomes/README.md). O [contrato gRPC compartilhado](protos/README.md) define a operação `Gerar` com as três listas de entrada e os dados do NPC na resposta. A API Java chama esse serviço em `POST /npcs/gerar` e `POST /escudos/{escudoId}/infogramas/{id}/npc`; veja [os exemplos e a configuração da integração](docs/integracao-go.md).

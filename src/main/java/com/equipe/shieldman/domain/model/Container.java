@@ -5,7 +5,7 @@ import java.util.UUID;
 
 /** Bloco visual: guarda posição e tamanho, enquanto o infograma guarda o conteúdo. */
 public final class Container {
-    private final UUID id = UUID.randomUUID();
+    private final UUID id;
     private final UUID painelId;
     private final Infograma infograma;
     private double x;
@@ -14,10 +14,22 @@ public final class Container {
     private double altura = 160;
 
     Container(UUID painelId, NavInfo navInfo, UUID infogramaId, double x, double y) {
+        this(UUID.randomUUID(), painelId, navInfo, infogramaId, x, y);
+    }
+
+    private Container(UUID id, UUID painelId, NavInfo navInfo, UUID infogramaId, double x, double y) {
+        this.id = Objects.requireNonNull(id);
         this.painelId = Objects.requireNonNull(painelId);
         this.infograma = Objects.requireNonNull(navInfo).buscarInfograma(infogramaId)
                 .orElseThrow(() -> new IllegalArgumentException("Infograma não pertence ao NavInfo deste escudo."));
         moverPara(x, y);
+    }
+
+    public static Container reconstituir(UUID id, UUID painelId, NavInfo navInfo, UUID infogramaId,
+            double x, double y, double largura, double altura) {
+        Container c = new Container(id, painelId, navInfo, infogramaId, x, y);
+        c.redimensionar(largura, altura);
+        return c;
     }
 
     public UUID getId() {

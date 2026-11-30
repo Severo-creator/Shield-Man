@@ -34,7 +34,7 @@ A V1 cria os cadastros de mestre e escudo. A V2 acrescenta o esquema dos conteú
 
 Algumas regras envolvem conjuntos de registros e continuam sob responsabilidade do domínio e dos futuros repositórios: preencher todas as células, criar os registros de subtipo junto ao infograma e configurar todas as faixas sem lacunas nem sobreposições antes de sortear. As escritas desses conjuntos devem ser transacionais.
 
-A V2 cria NavInfo e painel vazios para escudos existentes. Para esse preenchimento inicial, o painel recebe o mesmo UUID do escudo em sua própria tabela. Novos escudos ainda precisarão ter seus registros de NavInfo e painel criados pelos futuros adaptadores; a migração não adiciona gatilhos de criação automática.
+A V2 cria NavInfo e painel vazios para escudos existentes. Para esse preenchimento inicial, o painel recebe o mesmo UUID do escudo em sua própria tabela. O repositório de escudos cria esses registros para novos cadastros; o repositório de conteúdos também prepara escudos antigos sem painel/NavInfo ao gravar conteúdo. A migração não adiciona gatilhos de criação automática.
 
 ## Aplicação e testes
 
@@ -52,7 +52,7 @@ docker compose up -d db
 docker compose run --rm --no-deps -T -e SHIELDMAN_TEST_MIGRATIONS=true api mvn -B -ntp -Dtest=MigracoesPostgresTest test
 ```
 
-O container de teste reutiliza as variáveis de conexão do serviço `api`. Em `mvn test` normal, os testes com PostgreSQL ficam desabilitados; os testes sem banco continuam disponíveis. A suíte também provoca violações reais das restrições para conferir o tratamento de erros descrito em `docs/validacao.md`.
+O container de teste acima reutiliza as variáveis de conexão do serviço `api`, quando habilitado. Essa suíte externa continua opcional. A integração automática com `@QuarkusTest` está em `PersistenciaQuarkusTest`: execute `mise run test-integration` para criar um PostgreSQL temporário via Dev Services e aplicar as migrações, ou `mise run test` para a suíte completa. Veja [o roteiro de testes](testes.md).
 
 ## Entidades JPA dos conteúdos
 
@@ -70,4 +70,4 @@ Não foi necessária uma V3: todas as tabelas e restrições desses mapeamentos 
 
 ## Próxima etapa
 
-As entidades JPA permitem persistir diretamente esses registros. Os repositórios atuais da aplicação continuam gravando apenas os cadastros de mestre e escudo. Ainda será necessário implementar reconstituição do domínio, repositórios e rotas dos conteúdos. Até essa implementação, recuperar um escudo pela API continua produzindo painel e NavInfo vazios em memória.
+`ConteudoMapper` reconstitui e grava os infogramas e blocos do escudo, preservando os UUIDs. `ConteudoPostgresRepository` implementa a porta `ConteudoRepository` com transações e bloqueio por escudo nas alterações; há também implementação em memória para testes. As rotas estão descritas em [informações do escudo e painel](conteudos.md). `GET /escudos/{escudoId}/conteudo` consulta o conjunto completo; a rota de cadastro continua resumida.

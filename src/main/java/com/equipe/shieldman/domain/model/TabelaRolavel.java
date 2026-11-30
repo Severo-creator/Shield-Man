@@ -13,6 +13,12 @@ public final class TabelaRolavel extends Tabela {
     private final Map<UUID, ValorChance> chances = new LinkedHashMap<>();
 
     public TabelaRolavel(String titulo) { super(titulo); }
+    private TabelaRolavel(UUID id, String titulo) { super(id, titulo); }
+
+    public static TabelaRolavel reconstituir(UUID id, String titulo, List<UUID> colunasIds,
+            List<String> titulos, List<UUID> linhasIds, List<List<String>> valores) {
+        return restaurar(new TabelaRolavel(id, titulo), colunasIds, titulos, linhasIds, valores);
+    }
 
     public List<ValorChance> getChances() { return List.copyOf(chances.values()); }
 

@@ -11,6 +11,14 @@ public final class BancoNomes extends Infograma {
     private final List<String> sobrenomes = new ArrayList<>();
 
     public BancoNomes(String titulo) { super(titulo); }
+    private BancoNomes(java.util.UUID id, String titulo) { super(id, titulo); }
+
+    public static BancoNomes reconstituir(java.util.UUID id, String titulo, List<String> nomes, List<String> sobrenomes) {
+        BancoNomes banco = new BancoNomes(id, titulo);
+        nomes.forEach(banco::adicionarNome);
+        sobrenomes.forEach(banco::adicionarSobrenome);
+        return banco;
+    }
 
     public List<String> getNomes() { return List.copyOf(nomes); }
     public List<String> getSobrenomes() { return List.copyOf(sobrenomes); }

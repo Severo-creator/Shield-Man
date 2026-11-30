@@ -1,5 +1,7 @@
 # API de mestres e escudos
 
+Para gerar NPCs pelo serviço Go, use `POST /npcs/gerar` ou `POST /escudos/{escudoId}/infogramas/{id}/npc`. Veja [o pedido, a resposta e os erros da integração gRPC](integracao-go.md).
+
 Com Docker Desktop iniciado, execute `docker compose up -d`. O endereco da aplicacao e `http://localhost:8080`.
 
 ## Rotas
@@ -54,11 +56,11 @@ Invoke-RestMethod -Method Delete -Uri "http://localhost:8080/mestres/$($mestre.i
 
 As rotas `MestreResource` e `EscudoResource` chamam os casos de uso em `application`. Eles dependem das interfaces em `domain/repository` e dos objetos em `domain/model`. `CasosDeUsoConfig` fornece os adaptadores PostgreSQL durante a execucao. Os testes sem banco usam as implementacoes em `infra/memory`. Veja tambem `docs/arquitetura.md`.
 
-Os repositórios salvam apenas os cadastros de mestre e escudo. A V2 prepara as tabelas dos conteudos, mas esta API ainda nao salva documentos, posicoes, tabelas ou bancos de nomes. A API tambem ainda nao possui autenticacao.
+A API também salva documentos, tabelas, tabelas roláveis, bancos de nomes e posições e dimensões dos blocos. Consulte [as rotas e os exemplos dos conteúdos](conteudos.md). `GET /escudos/{id}` mantém o cadastro resumido; `GET /escudos/{escudoId}/conteudo` devolve biblioteca e painel completos. A API ainda não possui autenticação.
 
 ## Testes
 
-`mvn test` executa os testes sem PostgreSQL. Os testes externos ficam desabilitados ate a ativacao explicita.
+`mise run test-unit` executa domínio e casos de uso sem banco. `mise run test-integration` usa `@QuarkusTest` com PostgreSQL temporário criado pelo Dev Services. `mise run test` executa a suíte completa e exige Docker aberto, sem iniciar API ou banco manualmente. Veja [o roteiro de testes](testes.md). Os testes externos abaixo continuam disponíveis mediante ativação explícita.
 
 Para testar as rotas reais e seus repositorios no PostgreSQL:
 

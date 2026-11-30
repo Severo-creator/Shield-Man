@@ -8,8 +8,21 @@ description = "Compilar os projetos Java"
 run = "mvn clean package -DskipTests"
 
 [tasks.test]
-description = "Executar os testes Java"
-run = "mvn test"
+description = "Executar unitários, arquitetura e integração PostgreSQL com Dev Services (requer Docker)"
+run = "mvn -B -ntp test"
+env = { SHIELDMAN_TEST_API = "false", SHIELDMAN_TEST_GRPC = "false", SHIELDMAN_TEST_MIGRATIONS = "false" }
+
+[tasks.test-unit]
+description = "Testar domínio, casos de uso e repositórios em memória, sem banco"
+run = 'mvn -B -ntp "-Dtest=**/domain/**/*Test,**/application/**/*Test,**/infra/memory/**/*Test" test'
+
+[tasks.test-integration]
+description = "Testar API com PostgreSQL temporário via Quarkus Dev Services (requer Docker)"
+run = 'mvn -B -ntp "-Dtest=PersistenciaQuarkusTest" test'
+
+[tasks.test-architecture]
+description = "Verificar dependências do domínio e dos casos de uso com ArchUnit"
+run = 'mvn -B -ntp "-Dtest=ArquiteturaTest" test'
 
 [tasks.up]
 description = "Subir PostgreSQL e aplicação"
@@ -22,3 +35,17 @@ run = "docker compose down"
 [tasks.logs]
 description = "Acompanhar os logs da aplicação"
 run = "docker compose logs -f api"
+
+[tasks.image-api]
+description = "Construir a imagem da API para implantação"
+run = "docker build -t shieldman-api:local ."
+
+[tasks.migrar]
+description = "Aplicar Flyway no banco indicado por DB_URL, DB_USER e DB_PASSWORD do terminal"
+depends = ["image-api"]
+run = "docker run --rm --env DB_URL --env DB_USER --env DB_PASSWORD shieldman-api:local migrar"
+
+[tasks.migrar-neon]
+description = "Migrar usando a conexão completa do Neon em NEON_DATABASE_URL, com detecção de senha mascarada"
+depends = ["image-api"]
+run = "docker run --rm --env NEON_DATABASE_URL shieldman-api:local migrar-neon"

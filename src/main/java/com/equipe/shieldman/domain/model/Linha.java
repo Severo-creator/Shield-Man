@@ -6,11 +6,12 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 public final class Linha {
-    private final UUID id = UUID.randomUUID();
+    private final UUID id;
     private final int ordem;
     private final List<ValorCampo> campos = new ArrayList<>();
 
-    Linha(int ordem) { this.ordem = ordem; }
+    Linha(int ordem) { this(UUID.randomUUID(), ordem); }
+    Linha(UUID id, int ordem) { this.id = java.util.Objects.requireNonNull(id); this.ordem = ordem; }
 
     public UUID getId() { return id; }
     public int getOrdem() { return ordem; }

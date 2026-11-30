@@ -12,12 +12,35 @@ public class Tabela extends Infograma {
     private final List<Coluna> colunas = new ArrayList<>();
 
     public Tabela(String titulo) { super(titulo); }
+    protected Tabela(UUID id, String titulo) { super(id, titulo); }
+
+    public static Tabela reconstituir(UUID id, String titulo, List<UUID> colunasIds,
+            List<String> titulos, List<UUID> linhasIds, List<List<String>> valores) {
+        return restaurar(new Tabela(id, titulo), colunasIds, titulos, linhasIds, valores);
+    }
+
+    static <T extends Tabela> T restaurar(T tabela, List<UUID> colunasIds,
+            List<String> titulos, List<UUID> linhasIds, List<List<String>> valores) {
+        if (colunasIds.size() != titulos.size() || linhasIds.size() != valores.size()
+                || new java.util.HashSet<>(colunasIds).size() != colunasIds.size()
+                || new java.util.HashSet<>(linhasIds).size() != linhasIds.size()) {
+            throw new IllegalArgumentException("Identificadores e estrutura da tabela são inconsistentes.");
+        }
+        Tabela base = tabela;
+        for (int i = 0; i < titulos.size(); i++) { base.adicionarColuna(colunasIds.get(i), titulos.get(i)); }
+        for (int i = 0; i < valores.size(); i++) { base.adicionarLinha(linhasIds.get(i), valores.get(i)); }
+        return tabela;
+    }
 
     public List<Linha> getLinhas() { return List.copyOf(linhas); }
     public List<Coluna> getColunas() { return List.copyOf(colunas); }
 
     public Coluna adicionarColuna(String titulo) {
-        Coluna coluna = new Coluna(titulo, colunas.size());
+        return adicionarColuna(UUID.randomUUID(), titulo);
+    }
+
+    private Coluna adicionarColuna(UUID id, String titulo) {
+        Coluna coluna = new Coluna(id, titulo, colunas.size());
         for (Linha linha : linhas) {
             ValorCampo campo = new ValorCampo(linha.getId(), coluna.getId(), "");
             linha.adicionarCampo(campo);
@@ -28,11 +51,15 @@ public class Tabela extends Infograma {
     }
 
     public Linha adicionarLinha(List<String> valores) {
+        return adicionarLinha(UUID.randomUUID(), valores);
+    }
+
+    private Linha adicionarLinha(UUID id, List<String> valores) {
         List<String> copia = List.copyOf(Objects.requireNonNull(valores));
         if (copia.size() != colunas.size()) {
             throw new IllegalArgumentException("Informe um valor para cada coluna da tabela.");
         }
-        Linha linha = new Linha(linhas.size());
+        Linha linha = new Linha(id, linhas.size());
         for (int i = 0; i < colunas.size(); i++) {
             Coluna coluna = colunas.get(i);
             ValorCampo campo = new ValorCampo(linha.getId(), coluna.getId(), copia.get(i));

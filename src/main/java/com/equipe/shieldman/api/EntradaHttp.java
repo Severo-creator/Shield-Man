@@ -25,7 +25,7 @@ final class EntradaHttp {
     static void parametros(UriInfo uri) {
         // O Quarkus pode converter um parâmetro vazio em null ou no valor padrão.
         // A URI distingue a ausência legítima de um valor fornecido vazio.
-        for (String nome : new String[]{"pagina", "tamanho", "mestreId"}) {
+        for (String nome : new String[]{"pagina", "tamanho", "mestreId", "tipo"}) {
             var valores = uri.getQueryParameters().get(nome);
             if (valores != null && (valores.size() != 1 || valores.getFirst() == null || valores.getFirst().isBlank())) {
                 throw new IllegalArgumentException("Parâmetro " + nome + " deve ter um único valor não vazio.");

@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proto-lint:
+    name: Contrato - buf lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Validar contrato Protobuf
+        uses: bufbuild/buf-action@37ac33d8960807670a6e9719080e885197b09cc6 # v1
+        with:
+          version: '1.75.0'
+          lint: true
+          format: false
+          breaking: false
+          push: false
+          archive: false
+          pr_comment: false
+
+  go-test:
+    name: Go - testes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: service/gerador-nomes
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Preparar Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: '1.27.4'
+          cache-dependency-path: service/gerador-nomes/go.sum
+      - name: Executar testes Go
+        run: go test ./...
+
+  java-test:
+    name: Java - suite com PostgreSQL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SHIELDMAN_TEST_API: 'true'
+      SHIELDMAN_TEST_GRPC: 'true'
+      SHIELDMAN_TEST_MIGRATIONS: 'true'
+      SHIELDMAN_API_URL: http://127.0.0.1:8080
+      DB_URL: jdbc:postgresql://127.0.0.1:5432/shieldman_ci
+      DB_USER: shieldman_ci
+      DB_PASSWORD: senha_apenas_ci
+      NOMES_GRPC_HOST: 127.0.0.1
+      NOMES_GRPC_PORT: '50051'
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: shieldman_ci
+          POSTGRES_USER: shieldman_ci
+          POSTGRES_PASSWORD: senha_apenas_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U shieldman_ci -d shieldman_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Preparar Java 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Preparar Go para a integração gRPC
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: '1.27.4'
+          cache-dependency-path: service/gerador-nomes/go.sum
+      - name: Confirmar Docker para Dev Services
+        run: docker info
+      - name: Compilar serviço Go
+        working-directory: service/gerador-nomes
+        run: go build -o ../../target/gerador-nomes ./cmd/servidor
+      - name: Executar suite Java completa
+        run: bash scripts/ci-test-java.sh

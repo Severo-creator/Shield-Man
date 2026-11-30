@@ -25,6 +25,16 @@ public final class NavInfo {
         return List.copyOf(infogramas);
     }
 
+    public void removerInfograma(UUID id) {
+        Infograma info = buscarInfograma(id).orElseThrow(() -> new IllegalArgumentException("Infograma não pertence a este NavInfo."));
+        infogramas.remove(info);
+    }
+
+    void substituirInfograma(Infograma info) {
+        Infograma anterior = buscarInfograma(info.getId()).orElseThrow(() -> new IllegalArgumentException("Infograma não pertence a este NavInfo."));
+        infogramas.set(infogramas.indexOf(anterior), info);
+    }
+
     public Optional<Infograma> buscarInfograma(UUID infogramaId) {
         Objects.requireNonNull(infogramaId, "Identificador do infograma deve ser informado.");
         return infogramas.stream()

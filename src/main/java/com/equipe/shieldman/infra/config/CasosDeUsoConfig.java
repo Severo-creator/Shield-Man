@@ -12,6 +12,17 @@ import jakarta.enterprise.inject.Produces;
 @ApplicationScoped
 public class CasosDeUsoConfig {
     @Produces
+    public com.equipe.shieldman.application.GerarNPC gerarNPC(
+            com.equipe.shieldman.domain.service.GeradorNPC gerador,
+            com.equipe.shieldman.domain.repository.ConteudoRepository conteudos) {
+        return new com.equipe.shieldman.application.GerarNPC(gerador, conteudos);
+    }
+    @Produces
+    public com.equipe.shieldman.application.GerenciarConteudos gerenciarConteudos(
+            com.equipe.shieldman.domain.repository.ConteudoRepository repository) {
+        return new com.equipe.shieldman.application.GerenciarConteudos(repository);
+    }
+    @Produces
     public GerenciarMestres gerenciarMestres(MestreRepository mestres) {
         return new GerenciarMestres(mestres);
     }

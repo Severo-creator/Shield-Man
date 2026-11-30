@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package shieldman.nomes.v1;
+
+option go_package = "shieldman/gerador-nomes/gen/nomes/v1;nomesv1";
+option java_package = "com.equipe.shieldman.grpc.nomes.v1";
+option java_multiple_files = true;
+option java_outer_classname = "GeradorNpcProto";
+
+// Serviço sem estado: o catálogo é recebido por completo em cada chamada.
+service GeradorNPC {
+  // Gera um NPC combinando uma opção de cada lista disponível.
+  // Entradas inválidas devem retornar o status gRPC INVALID_ARGUMENT.
+  // Falhas internas inesperadas devem retornar INTERNAL, sem detalhes privados.
+  rpc Gerar(GerarNPCPedido) returns (GerarNPCResposta);
+}
+
+// O adaptador deve validar as entradas usando os tipos do domínio Go.
+// Textos devem ser UTF-8 válidos, não vazios após remover espaços externos,
+// e ter no máximo 150 caracteres Unicode após essa normalização.
+// Ordem e repetições são preservadas: repetir uma opção aumenta sua frequência.
+message GerarNPCPedido {
+  // Obrigatório: pelo menos um primeiro nome.
+  repeated string primeiros_nomes = 1;
+
+  // Opcional: lista vazia gera um NPC sem sobrenome.
+  repeated string sobrenomes = 2;
+
+  // Obrigatório: pelo menos uma ocupação.
+  repeated string ocupacoes = 3;
+}
+
+message GerarNPCResposta {
+  // Primeiro nome selecionado, já normalizado pelo domínio.
+  string primeiro_nome = 1;
+
+  // Ausente quando o pedido não contém sobrenomes.
+  optional string sobrenome = 2;
+
+  // Ocupação selecionada, já normalizada pelo domínio.
+  string ocupacao = 3;
+
+  // Primeiro nome + espaço + sobrenome; sem sobrenome, somente o primeiro nome.
+  string nome_completo = 4;
+}

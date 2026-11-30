@@ -1,0 +1,15 @@
+version: v2
+modules:
+  - path: protos
+lint:
+  use:
+    - STANDARD
+  # Preserva os nomes já consumidos por Java e Go. As exceções são limitadas
+  # ao contrato existente; os próximos arquivos seguem todas as regras padrão.
+  ignore_only:
+    SERVICE_SUFFIX:
+      - protos/shieldman/nomes/v1/gerador_npc.proto
+    RPC_REQUEST_STANDARD_NAME:
+      - protos/shieldman/nomes/v1/gerador_npc.proto
+    RPC_RESPONSE_STANDARD_NAME:
+      - protos/shieldman/nomes/v1/gerador_npc.proto

@@ -53,7 +53,7 @@ public class ApiExceptionMapper implements ExceptionMapper<Exception> {
             }).distinct().sorted().collect(Collectors.joining("; "));
         } else if (temCausa(erro, JsonProcessingException.class)) {
             status = 400;
-            detalhe = "JSON inválido: confira a sintaxe, os campos permitidos e seus tipos. Nome e mestreId devem ser textos.";
+            detalhe = "JSON inválido: confira a sintaxe, os campos permitidos e os tipos dos valores.";
         } else if (sql != null && ("23502".equals(sql.getSQLState()) || "23514".equals(sql.getSQLState())
                 || "22001".equals(sql.getSQLState()))) {
             status = 400;
@@ -66,6 +66,13 @@ public class ApiExceptionMapper implements ExceptionMapper<Exception> {
                 || "23P01".equals(sql.getSQLState()))) {
             status = 409;
             detalhe = "A operação conflita com os registros existentes.";
+        } else if (erro instanceof com.equipe.shieldman.application.FalhaGeradorException falha) {
+            status = switch (falha.getMotivo()) {
+                case INDISPONIVEL -> 503;
+                case TEMPO_ESGOTADO -> 504;
+                case RESPOSTA_INVALIDA -> 502;
+            };
+            detalhe = falha.getMessage();
         } else if (erro instanceof RecursoNaoEncontradoException) {
             status = 404;
             detalhe = erro.getMessage();
@@ -89,6 +96,9 @@ public class ApiExceptionMapper implements ExceptionMapper<Exception> {
             case 400 -> "Entrada inválida";
             case 404 -> "Recurso não encontrado";
             case 409 -> "Conflito";
+            case 502 -> "Falha na comunicação com o serviço";
+            case 503 -> "Serviço indisponível";
+            case 504 -> "Tempo de resposta excedido";
             default -> "Falha na requisição";
         };
         return Response.status(status).type("application/problem+json")

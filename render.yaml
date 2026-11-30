@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: shieldman-api
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /q/health/ready
+    autoDeployTrigger: "off"
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: QUARKUS_FLYWAY_MIGRATE_AT_START
+        value: "false"
+      - key: NOMES_GRPC_TIMEOUT_MS
+        value: "3000"

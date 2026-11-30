@@ -13,6 +13,7 @@ import java.util.UUID;
 public final class BancoEmMemoria {
     final Map<UUID, Mestre> mestres = new HashMap<>();
     final Map<UUID, Escudo> escudos = new HashMap<>();
+    final Map<UUID, Escudo> conteudos = new HashMap<>();
 
     static Escudo copiar(Escudo escudo) {
         return Escudo.reconstituir(escudo.getId(), escudo.getMestreId(), escudo.getNome());

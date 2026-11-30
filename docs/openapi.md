@@ -24,7 +24,7 @@ As ações de **Execute** fazem chamadas à API e podem alterar os dados do banc
 
 `ApiDocumentacao` define o título, a versão e a descrição. `MestreResource` e `EscudoResource` documentam operações, parâmetros e respostas. Os DTOs descrevem os corpos e limites; `ApiExceptionMapper.Problema` descreve o formato dos erros. As anotações ficam no adaptador HTTP, preservando a independência do domínio.
 
-Todas as 10 operações atuais têm documentação: listar, consultar, criar, atualizar e excluir para mestres e escudos. Ela inclui UUIDs, paginação de até 100 registros, filtros, `201` com `Location`, `204` sem corpo e os erros aplicáveis em `application/problem+json`. Os conteúdos do painel ainda não têm rotas; suas tabelas no banco não geram endpoints automaticamente.
+As 25 operações atuais têm documentação: 10 de cadastros de mestres e escudos, 13 de biblioteca, painel e resultados e 2 de geração de NPCs pelo serviço Go. Ela inclui UUIDs, paginação de até 100 registros, filtros, `201` com `Location`, `204` sem corpo e os erros aplicáveis em `application/problem+json`. As operações de geração de NPC retornam `200`, pois não criam um recurso persistido. Veja [os conteúdos](conteudos.md) e [a integração Java/Go](integracao-go.md).
 
 Em `application.properties`, `quarkus.swagger-ui.always-include=true` mantém a UI também na aplicação empacotada. `quarkus.smallrye-openapi.store-schema-directory=target/openapi` exporta a especificação durante o build. As cópias geradas em `target/openapi` não devem ser editadas: altere as classes e gere novamente com `mvn package`.
 

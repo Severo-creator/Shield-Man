@@ -58,6 +58,7 @@ public final class EscudoEmMemoriaRepository implements EscudoRepository {
 
     @Override
     public boolean excluir(UUID id) {
+        banco.conteudos.remove(Objects.requireNonNull(id));
         return banco.escudos.remove(Objects.requireNonNull(id)) != null;
     }
 }

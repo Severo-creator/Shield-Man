@@ -5,12 +5,17 @@ import java.util.List;
 import java.util.UUID;
 
 public final class Coluna {
-    private final UUID id = UUID.randomUUID();
+    private final UUID id;
     private final int ordem;
     private String titulo;
     private final List<ValorCampo> campos = new ArrayList<>();
 
     Coluna(String titulo, int ordem) {
+        this(UUID.randomUUID(), titulo, ordem);
+    }
+
+    Coluna(UUID id, String titulo, int ordem) {
+        this.id = java.util.Objects.requireNonNull(id);
         renomear(titulo);
         this.ordem = ordem;
     }

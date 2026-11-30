@@ -5,7 +5,7 @@ Os pacotes Java partem de `src/main/java/com/equipe/shieldman`:
 ```text
 domain/
   model/          Objetos e regras: Mestre, Escudo, Painel, Infograma etc.
-  repository/     Interfaces: MestreRepository e EscudoRepository.
+  repository/     Interfaces: MestreRepository, EscudoRepository e ConteudoRepository.
 application/      Casos de uso, validação de entrada e exceções da aplicação.
 api/              Adaptadores HTTP: rotas, pedidos, respostas e erros HTTP.
 infra/
@@ -24,6 +24,8 @@ As rotas em `api` recebem pedidos HTTP e chamam os casos de uso. Elas convertem 
 
 Os adaptadores em `infra/persistence` implementam as interfaces do domínio usando Panache e entidades JPA. `PersistenciaMapper` concentra as conversões. `infra/memory` implementa as mesmas interfaces com mapas para os testes. `infra/config` é responsável pela montagem dos casos de uso com os beans CDI.
 
+Para conteúdos, `GerenciarConteudos` recebe a porta `ConteudoRepository`, e `ConteudoMapper` concentra a conversão do grafo de informações e blocos. `ConteudoResource` usa DTOs de `ConteudoHttp`, sem serializar diretamente entidades JPA. As alterações no agregado são transacionais e serializadas por escudo pelo adaptador PostgreSQL; o domínio continua sem imports de framework.
+
 ```text
 api → application → domain
 infra/persistence → domain (e tipos da aplicação usados para validação/erros)
@@ -32,6 +34,8 @@ infra/config → application e interfaces do domínio
 ```
 
 Uma alteração no banco ou no transporte HTTP não exige adicionar dependências dessas tecnologias ao domínio.
+
+Na geração de NPCs, `domain.service.GeradorNPC` é a porta de saída e `infra/grpc/GeradorNPCGrpcAdapter` chama o Go. `application.GerarNPC` depende dessa porta e do repositório de conteúdos, sem importar gRPC. `NPCResource` e a rota do banco de nomes convertem os pedidos HTTP. As classes geradas do contrato ficam no build, fora do domínio.
 
 ## O que mudou
 
@@ -49,6 +53,6 @@ Com ripgrep, a conferência pode ser feita na raiz do projeto:
 rg '^import ' src/main/java/com/equipe/shieldman/domain
 ```
 
-Execute `mvn test` para conferir a compilação e os testes sem banco. Os testes HTTP com PostgreSQL estão descritos em `docs/api.md`.
+Execute `mise run test-unit` para os testes sem banco e `mise run test-integration` para a API com PostgreSQL temporário. A suíte completa é `mise run test`, com Docker Desktop aberto.
 
-O teste automatizado específico de arquitetura ainda não foi incluído, conforme o recorte da T6 informado no cartão. Ele pode ser acrescentado com ArchUnit na Sprint 2 para bloquear automaticamente dependências proibidas.
+`ArquiteturaTest` usa ArchUnit para verificar automaticamente as dependências do domínio e dos casos de uso. Execute `mise run test-architecture`. Uma violação proposital com JPA, JDBC e gRPC foi inserida, detectada e removida. Veja [as regras e como repetir essa conferência](testes.md).

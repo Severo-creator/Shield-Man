@@ -1,0 +1,8 @@
+**
+!pom.xml
+!src/
+!src/**
+!protos/
+!protos/**
+!scripts/
+!scripts/container-entrypoint.sh

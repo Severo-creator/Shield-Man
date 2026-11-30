@@ -32,6 +32,12 @@ public class EscudoPostgresRepository implements EscudoRepository, PanacheReposi
         PersistenciaMapper.atualizarEntidade(escudo, mestre, entidade);
         if (novo) {
             persist(entidade);
+            getEntityManager().flush();
+            var nav = new NavInfoJpa(); nav.escudoId = escudo.getId();
+            getEntityManager().persist(nav);
+            getEntityManager().flush();
+            var painel = new PainelJpa(); painel.id = escudo.getPainel().getId(); painel.escudoId = escudo.getId();
+            getEntityManager().persist(painel);
         }
         return PersistenciaMapper.paraDominio(entidade);
     }
