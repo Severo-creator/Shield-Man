@@ -13,13 +13,12 @@ Swagger / cliente HTTP → NPCResource → GerarNPC → GeradorNPCGrpcAdapter
 Com Docker Desktop aberto, na raiz do projeto:
 
 ```powershell
-docker compose up -d db nomes
-mvn quarkus:dev
+docker compose up -d --build --wait
 ```
 
-O Go atende em `127.0.0.1:50051`, o PostgreSQL em `127.0.0.1:5433` e a API em `http://localhost:8080`. Se a API já estiver executando, use a instância atualizada. A configuração do projeto mantém o serviço Maven `api` comentado no Compose; nesse caso, inicie a API no terminal ou na IDE.
+O Go atende em `127.0.0.1:50051`, o PostgreSQL em `127.0.0.1:5433` e a API em `http://localhost:8080`. Os três serviços são iniciados pelo Compose. Veja [a configuração, as portas e o cuidado com as variáveis usadas no Neon](compose.md).
 
-Se o Maven não estiver no PATH deste computador, execute:
+Para desenvolver a API fora do container, pare primeiro `api` com `docker compose stop api`, mantenha `db` e `nomes` iniciados e execute `mise exec -- mvn quarkus:dev`. Se preferir o Maven instalado neste computador:
 
 ```powershell
 $env:JAVA_HOME = 'C:\Users\User\AppData\Local\mise\installs\java\21.0.2'

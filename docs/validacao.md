@@ -51,13 +51,16 @@ As causas das exceções de persistência são inspecionadas: `23502` (NOT NULL)
 
 `ValidacaoHttpTest` verifica os pedidos com Bean Validation, a configuração JSON e a conversão segura de estados SQL. A suíte completa é `mise run test` e inclui PostgreSQL temporário via Dev Services; para os testes de domínio e casos de uso sem banco, use `mise run test-unit`. Veja [o roteiro](testes.md).
 
-Para testar HTTP real e violações reais do PostgreSQL:
+Para testar HTTP real com a aplicação do Compose:
 
 ```powershell
 docker compose up -d
-docker compose run --rm --no-deps -T -e SHIELDMAN_TEST_API=true -e SHIELDMAN_TEST_MIGRATIONS=true -e SHIELDMAN_API_URL=http://api:8080 api mvn -B -ntp -Dtest=ApiPostgresTest,MigracoesPostgresTest test
+$env:SHIELDMAN_TEST_API = 'true'
+$env:SHIELDMAN_API_URL = 'http://127.0.0.1:8080'
+mise exec -- mvn '-Dtest=ApiPostgresTest' test
+Remove-Item Env:SHIELDMAN_TEST_API, Env:SHIELDMAN_API_URL -ErrorAction SilentlyContinue
 ```
 
 `ApiPostgresTest` confere status, Content-Type e campos de problem details para nomes inválidos, JSON quebrado, tipos errados, corpo ausente/nulo, campos extras, UUIDs incorretos e paginação inválida. Seus cadastros temporários são removidos ao final.
 
-`MigracoesPostgresTest` provoca NOT NULL, CHECK, limite de tamanho, unicidade e FK em schemas exclusivos de teste e verifica suas respostas no mapeador. Esses schemas são removidos depois dos testes.
+`MigracoesPostgresTest` provoca NOT NULL, CHECK, limite de tamanho, unicidade e FK em schemas exclusivos de teste e verifica suas respostas no mapeador. Esses schemas são removidos depois dos testes. Sua execução usa as variáveis de conexão do banco local, conforme [os testes de migração](esquema-banco.md).

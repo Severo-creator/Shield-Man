@@ -25,8 +25,8 @@ description = "Verificar dependências do domínio e dos casos de uso com ArchUn
 run = 'mvn -B -ntp "-Dtest=ArquiteturaTest" test'
 
 [tasks.up]
-description = "Subir PostgreSQL e aplicação"
-run = "docker compose up -d"
+description = "Construir e iniciar API Java, serviço Go e PostgreSQL"
+run = "docker compose up -d --build --wait"
 
 [tasks.down]
 description = "Parar o ambiente preservando os dados"

@@ -72,7 +72,7 @@ A API valida os pedidos com Bean Validation e padroniza os erros como problem de
 
 ## Documentação interativa da API (T8)
 
-Com Docker Desktop iniciado, execute `docker compose up -d` (ou `mise run up`) e inicie a API com `mvn quarkus:dev` se o serviço `api` estiver desabilitado no Compose. Abra a [Swagger UI](http://localhost:8080/q/swagger-ui/) para consultar e executar as 25 operações de cadastros, informações, painel e geração de NPCs pelo navegador.
+Com Docker Desktop iniciado, execute `docker compose up -d --build --wait` (ou `mise run up`). O Compose inicia PostgreSQL, Go e a API Java. Abra a [Swagger UI](http://localhost:8080/q/swagger-ui/) para consultar e executar as 25 operações de cadastros, informações, painel e geração de NPCs pelo navegador.
 
 A especificação está disponível em [OpenAPI YAML](http://localhost:8080/q/openapi) e [OpenAPI JSON](http://localhost:8080/q/openapi?format=json). Ela é gerada pelo `quarkus-smallrye-openapi` a partir das rotas, dos tipos Java, das validações e das anotações de documentação. Inclui UUIDs, limites da paginação, filtros, corpos de entrada, respostas e erros em `application/problem+json`.
 
@@ -88,7 +88,15 @@ mvn package
 java -cp target/classes com.equipe.shieldman.ExemploShieldMan
 ```
 
-Use `mise run test-unit` para domínio e casos de uso sem banco, `mise run test-architecture` para ArchUnit e `mise run test-integration` para PostgreSQL temporário. `mise run test` executa a suíte completa e exige Docker Desktop aberto; o Dev Services inicia o banco de teste automaticamente. Veja [o roteiro de testes, incluindo a falha proposital de arquitetura](docs/testes.md). O serviço `java-build`, quando habilitado no Compose, também pode compilar o projeto.
+Use `mise run test-unit` para domínio e casos de uso sem banco, `mise run test-architecture` para ArchUnit e `mise run test-integration` para PostgreSQL temporário. `mise run test` executa a suíte completa e exige Docker Desktop aberto; o Dev Services inicia o banco de teste automaticamente. Veja [o roteiro de testes, incluindo a falha proposital de arquitetura](docs/testes.md).
+
+## Ambiente local com Docker Compose (Sprint 2, T8)
+
+`docker compose up -d --build --wait` constrói as imagens e inicia `api`, `nomes` e `db`, aguardando os health checks. O Flyway prepara automaticamente o PostgreSQL local. `docker compose ps` mostra os três serviços, e `docker compose logs -f api` acompanha a API. O computador precisa apenas do Docker para essa execução; Java, Maven e Go são usados dentro das imagens.
+
+As portas padrão são 8080 para a API, 50051 para Go e 5433 para PostgreSQL. `API_PORT`, `NOMES_GRPC_PORT` e `DB_PORT` permitem alterá-las. Encerre a instância da API na IDE antes de usar a mesma porta no Compose. Depois de migrar o Neon, remova as variáveis `DB_URL`, `DB_USER` e `DB_PASSWORD` daquele terminal antes de iniciar o ambiente local. As credenciais locais podem ser definidas no `.env`, ignorado pelo Git.
+
+Veja [o passo a passo do Compose](docs/compose.md) e [a verificação dos três serviços](docs/evidencias/compose.md).
 
 ## Integração contínua (T9)
 
@@ -96,11 +104,20 @@ O [workflow CI](.github/workflows/ci.yml) executa automaticamente, em cada push 
 
 Depois de enviar as alterações ao GitHub, abra a aba **Actions**, selecione **CI** e confira os três jobs verdes. Veja [o funcionamento, a configuração e os comandos locais](docs/ci.md).
 
+Execução confirmada: [CI aprovado no push da branch main](https://github.com/Severo-creator/Shield-Man/actions/runs/46532067459), commit `d99f4ad`.
+
 ## Implantação com Neon e Render (T10)
 
 O projeto inclui uma imagem Docker da API, health checks e a configuração `render.yaml`. O [roteiro da implantação](docs/implantacao.md) explica como criar o PostgreSQL no Neon, aplicar as migrações com `mise run migrar`, configurar as variáveis secretas e publicar a API no Render. A [decisão de arquitetura](docs/decisoes/0002-implantacao-neon-render.md) registra as escolhas e os limites.
 
-As duas migrações foram aplicadas com sucesso no banco Neon, conforme o [registro da execução](docs/evidencias/migracao-neon.md). A publicação da API no Render ainda está pendente. Quando ela estiver disponível, registre aqui a URL real da API e da Swagger UI. As evidências e seu estado ficam em [docs/evidencias/README.md](docs/evidencias/README.md).
+As duas migrações foram aplicadas com sucesso no banco Neon, conforme o [registro da execução](docs/evidencias/migracao-neon.md). A API está publicada no Render:
+
+- [API pública — mestres](https://shieldman-api.onrender.com/mestres)
+- [Swagger UI](https://shieldman-api.onrender.com/q/swagger-ui/)
+- [OpenAPI JSON](https://shieldman-api.onrender.com/q/openapi?format=json)
+- [Health check](https://shieldman-api.onrender.com/q/health/ready)
+
+A verificação pública confirmou a API e o banco saudáveis, o acesso aos cadastros e a continuidade das operações após a geração sem Go retornar `503`. Consulte [as evidências da publicação](docs/evidencias/render.md). O serviço Go continua sendo demonstrado no ambiente local.
 
 ## Próxima etapa
 
@@ -138,7 +155,7 @@ Com a aplicação iniciada, consulte `http://localhost:8080/mestres` ou `http://
 
 
 Pré-requisitos: Docker Desktop instalado e iniciado; mise é opcional.
-Inicialização: docker compose up -d ou mise run up.
+Inicialização: docker compose up -d --build --wait ou mise run up.
 Verificação: docker compose ps e docker compose logs -f api.
 Encerramento: docker compose down, preservando o volume.
 Configuração: usuário shieldman, banco shieldman e senha padrão de desenvolvimento; substituição opcional por variáveis ou .env.

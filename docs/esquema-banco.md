@@ -45,14 +45,16 @@ docker compose up -d
 docker compose logs -f api
 ```
 
-Os testes de migração são habilitados explicitamente e usam um schema temporário exclusivo por teste, removido ao terminar. Não alteram o schema `public` nem os cadastros da aplicação:
+Os testes de migração são habilitados explicitamente e usam um schema temporário exclusivo por teste, removido ao terminar. Não alteram o schema `public` nem os cadastros da aplicação. Configure `DB_URL`, `DB_USER` e `DB_PASSWORD` no terminal com a conexão do banco local e execute:
 
 ```powershell
 docker compose up -d db
-docker compose run --rm --no-deps -T -e SHIELDMAN_TEST_MIGRATIONS=true api mvn -B -ntp -Dtest=MigracoesPostgresTest test
+$env:SHIELDMAN_TEST_MIGRATIONS = 'true'
+mise exec -- mvn '-Dtest=MigracoesPostgresTest' test
+Remove-Item Env:SHIELDMAN_TEST_MIGRATIONS -ErrorAction SilentlyContinue
 ```
 
-O container de teste acima reutiliza as variáveis de conexão do serviço `api`, quando habilitado. Essa suíte externa continua opcional. A integração automática com `@QuarkusTest` está em `PersistenciaQuarkusTest`: execute `mise run test-integration` para criar um PostgreSQL temporário via Dev Services e aplicar as migrações, ou `mise run test` para a suíte completa. Veja [o roteiro de testes](testes.md).
+O teste acima utiliza as variáveis de conexão do terminal. Essa suíte externa continua opcional. A integração automática com `@QuarkusTest` está em `PersistenciaQuarkusTest`: execute `mise run test-integration` para criar um PostgreSQL temporário via Dev Services e aplicar as migrações, ou `mise run test` para a suíte completa. Veja [o roteiro de testes](testes.md).
 
 ## Entidades JPA dos conteúdos
 
@@ -66,7 +68,7 @@ Os subtipos são registros complementares: um documento exige `InfogramaJpa` com
 
 Não foi necessária uma V3: todas as tabelas e restrições desses mapeamentos já fazem parte da V2. V1 e V2 permanecem inalteradas, preservando os checksums do Flyway em bancos existentes.
 
-`MapeamentosJpaTest` verifica os relacionamentos sem banco. `MigracoesPostgresTest` também valida as entidades contra o esquema criado pelo Flyway e grava e consulta os quatro tipos de infograma, painel, contêiner, linhas, colunas, células, chances, nomes e sobrenomes. Confere ainda que remover um contêiner preserva seu conteúdo e que remover o escudo limpa os conteúdos em cascata. Execute-o com as variáveis `SHIELDMAN_TEST_MIGRATIONS=true`, `DB_URL`, `DB_USER` e `DB_PASSWORD` no terminal e `mvn '-Dtest=MigracoesPostgresTest' test`. Se o serviço `api` estiver habilitado no Compose, a alternativa em Docker da seção anterior também funciona.
+`MapeamentosJpaTest` verifica os relacionamentos sem banco. `MigracoesPostgresTest` também valida as entidades contra o esquema criado pelo Flyway e grava e consulta os quatro tipos de infograma, painel, contêiner, linhas, colunas, células, chances, nomes e sobrenomes. Confere ainda que remover um contêiner preserva seu conteúdo e que remover o escudo limpa os conteúdos em cascata. Execute-o com as variáveis `SHIELDMAN_TEST_MIGRATIONS=true`, `DB_URL`, `DB_USER` e `DB_PASSWORD` no terminal e `mise exec -- mvn '-Dtest=MigracoesPostgresTest' test`.
 
 ## Próxima etapa
 

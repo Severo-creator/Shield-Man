@@ -70,4 +70,4 @@ A tarefa local executa 58 testes e ignora os 18 que precisam dos serviços exter
 - Os 5 testes de leitura da conexão Neon, acrescentados depois, foram aprovados separadamente sem banco; a suíte atual totaliza 76 testes.
 - Sintaxe do workflow validada com actionlint e sintaxe do script conferida com `bash -n`.
 
-O workflow ainda precisa ser enviado ao GitHub para gerar o resultado na aba Actions.
+A execução [46532067459](https://github.com/Severo-creator/Shield-Man/actions/runs/46532067459), disparada por `push` na branch `main`, foi concluída com `success`. O commit verificado é `d99f4adda8073071325e2c7d5883a5c682a52dc1`. O workflow também está configurado para `pull_request`; a execução confirmada neste registro corresponde ao push.

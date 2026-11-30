@@ -66,7 +66,10 @@ Para testar as rotas reais e seus repositorios no PostgreSQL:
 
 ```powershell
 docker compose up -d
-docker compose run --rm --no-deps -T -e SHIELDMAN_TEST_API=true -e SHIELDMAN_API_URL=http://api:8080 api mvn -B -ntp -Dtest=ApiPostgresTest test
+$env:SHIELDMAN_TEST_API = 'true'
+$env:SHIELDMAN_API_URL = 'http://127.0.0.1:8080'
+mise exec -- mvn '-Dtest=ApiPostgresTest' test
+Remove-Item Env:SHIELDMAN_TEST_API, Env:SHIELDMAN_API_URL -ErrorAction SilentlyContinue
 ```
 
 Esse teste cria cadastros com identificadores proprios e os remove no final. Verifica CRUD, Location, relacionamento, filtros, paginacao, validacao e codigos de resposta HTTP.

@@ -33,6 +33,27 @@ services:
       start_period: 5s
     stop_grace_period: 10s
 
+  api:
+    image: shieldman-api:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/shieldman
+      DB_USER: ${DB_USER:-shieldman}
+      DB_PASSWORD: ${DB_PASSWORD:-senha_local_de_desenvolvimento}
+      NOMES_GRPC_HOST: nomes
+      NOMES_GRPC_PORT: "50051"
+      PORT: "8080"
+      QUARKUS_FLYWAY_MIGRATE_AT_START: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+      nomes:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8080"
+
   testar-nomes:
     profiles: ["tools"]
     image: shieldman-nomes:local
@@ -68,36 +89,5 @@ services:
       dockerfile: service/gerador-nomes/Dockerfile
       target: testes
 
-#  api:
-#    image: maven:3.9-eclipse-temurin-21
-#    working_dir: /app
-#    volumes:
-#      - ./:/app
-#      - maven-cache:/root/.m2
-#    environment:
-#      DB_URL: jdbc:postgresql://db:5432/shieldman
-#      DB_USER: ${DB_USER:-shieldman}
-#      DB_PASSWORD: ${DB_PASSWORD:-senha_local_de_desenvolvimento}
-#      NOMES_GRPC_HOST: nomes
-#      NOMES_GRPC_PORT: "50051"
-#    depends_on:
-#      db:
-#        condition: service_healthy
-#      nomes:
-#        condition: service_healthy
-#    ports:
-#      - "8080:8080"
-#    command: mvn -B quarkus:dev -Dquarkus.http.host=0.0.0.0
-#
-#  java-build:
-#    image: maven:3.9-eclipse-temurin-21
-#    profiles: ["tools"]
-#    working_dir: /app
-#    volumes:
-#      - ./:/app
-#      - maven-cache:/root/.m2
-#    command: mvn clean package
-
 volumes:
   shieldman-db:
-#  maven-cache:

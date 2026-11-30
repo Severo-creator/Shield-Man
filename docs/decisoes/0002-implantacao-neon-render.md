@@ -2,7 +2,7 @@
 
 Data: 30/11/2026.
 
-Estado: migrações aplicadas no Neon, conforme o registro fornecido pelo grupo; publicação da API no Render pendente.
+Estado: implementada. Migrações aplicadas no Neon e repetição sem novas migrações confirmadas pelo grupo; API publicada no Render e verificada por HTTP em 30/11/2026.
 
 ## Contexto
 
@@ -34,7 +34,7 @@ O banco possui ciclo de vida independente dos containers da API. O build não pr
 
 Sem o Go no ambiente publicado, a geração de NPCs fica indisponível nessa URL. Como ainda não há autenticação, a URL de demonstração aceita alterações nos cadastros e deve usar dados de demonstração. Planos e limites das plataformas precisam ser conferidos na criação do serviço.
 
-As evidências externas serão registradas em `docs/evidencias`, e as URLs reais serão adicionadas ao README depois da implantação. Os arquivos de configuração preparados não são evidência de um deploy realizado.
+As evidências externas estão em `docs/evidencias/migracao-neon.md` e `docs/evidencias/render.md`, e as URLs reais estão no README. A URL pública verificada é `https://shieldman-api.onrender.com`.
 
 ## Referências
 

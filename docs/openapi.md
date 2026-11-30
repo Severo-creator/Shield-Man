@@ -33,7 +33,10 @@ Em `application.properties`, `quarkus.swagger-ui.always-include=true` mantém a 
 Com a API já iniciada e respondendo, execute no PowerShell:
 
 ```powershell
-docker compose run --rm --no-deps -T -e SHIELDMAN_TEST_API=true -e SHIELDMAN_API_URL=http://api:8080 api mvn -B -ntp '-Dtest=OpenApiHttpTest,ApiPostgresTest' test
+$env:SHIELDMAN_TEST_API = 'true'
+$env:SHIELDMAN_API_URL = 'http://127.0.0.1:8080'
+mise exec -- mvn '-Dtest=OpenApiHttpTest,ApiPostgresTest' test
+Remove-Item Env:SHIELDMAN_TEST_API, Env:SHIELDMAN_API_URL -ErrorAction SilentlyContinue
 ```
 
 `OpenApiHttpTest` confere a especificação servida contra as operações declaradas no código, os tipos e limites, as respostas de erro, o YAML e a página e os scripts da Swagger UI. `ApiPostgresTest` verifica o comportamento das rotas com o banco real e remove apenas os cadastros que ele próprio cria.

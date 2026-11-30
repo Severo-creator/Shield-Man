@@ -28,4 +28,4 @@ Migrações aplicadas: 0. Esquema na versão: 2.
 Finished in 12.96s
 ```
 
-Nenhuma migração foi reaplicada, e o esquema permaneceu na versão 2. A publicação da API no Render ainda precisa de seu próprio registro. Os hashes dos commits usados nessas execuções não foram informados.
+Nenhuma migração foi reaplicada, e o esquema permaneceu na versão 2. A publicação posterior da API está registrada na [evidência do Render](render.md). Os hashes dos commits usados nessas execuções não foram informados.

@@ -155,4 +155,4 @@ A ADR está em `docs/decisoes/0002-implantacao-neon-render.md`. Atualize seu est
 
 A imagem Docker foi construída e executada com usuário `10001`, limite de 512 MiB e `PORT=10000`, usando um PostgreSQL temporário separado do ambiente de desenvolvimento. A tarefa aplicou duas migrações em banco vazio e zero na repetição. O health check respondeu `UP`, a Swagger UI retornou `200`, a geração sem Go retornou `503`, e o cadastro continuou funcionando e foi recuperado após reiniciar a API. O fluxo completo da suíte passou com 71 testes, sem falhas, erros ou testes ignorados.
 
-Essas verificações usam containers locais. A conexão real com Neon, o deploy no Render e a URL pública dependem da execução dos passos nas contas do grupo.
+Essas verificações usam containers locais. Posteriormente, o grupo aplicou as migrações no Neon e publicou a API no Render. A [verificação da URL pública](evidencias/render.md) confirmou os health checks, a documentação e o funcionamento dos cadastros sem Go; a [evidência do Neon](evidencias/migracao-neon.md) registra as migrações aplicadas e sua repetição.
