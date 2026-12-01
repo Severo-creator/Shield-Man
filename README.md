@@ -3,6 +3,8 @@ S0: https://youtu.be/pYMCCR2AIIo
 
 S1: https://youtu.be/T63QQwjR2Ro
 
+S2:
+
 # ShieldMan
 
 O ShieldMan é uma API para ajudar mestres de RPG a organizar os escudos de suas campanhas. Cada escudo reúne uma biblioteca de informações no NavInfo e um painel de blocos com posição e tamanho próprios. Os conteúdos incluem documentos, tabelas de consulta, tabelas de sorteio e bancos de nomes.

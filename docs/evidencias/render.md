@@ -1,7 +1,5 @@
 # API publicada no Render
 
-Data da verificação: 30/11/2026.
-
 URL fornecida pelo responsável e verificada com requisições HTTP: [https://shieldman-api.onrender.com](https://shieldman-api.onrender.com).
 
 | Requisição | Resultado observado |

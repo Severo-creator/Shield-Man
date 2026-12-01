@@ -1,7 +1,5 @@
 # Verificação do ambiente Docker Compose
 
-Data: 30/11/2026.
-
 Foi criado um projeto Compose separado, `shieldman-compose-check`, com volume PostgreSQL novo e portas próprias para não alterar o ambiente de desenvolvimento. As imagens foram construídas a partir dos Dockerfiles do repositório.
 
 ```text

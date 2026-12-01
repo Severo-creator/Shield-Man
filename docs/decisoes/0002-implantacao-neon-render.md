@@ -1,8 +1,6 @@
 # ADR 0002 Implantação da API no Render com PostgreSQL no Neon
 
-Data: 30/11/2026.
-
-Estado: implementada. Migrações aplicadas no Neon e repetição sem novas migrações confirmadas pelo grupo; API publicada no Render e verificada por HTTP em 30/11/2026.
+Estado: implementada. Migrações aplicadas no Neon e repetição sem novas migrações confirmadas pelo grupo; API publicada no Render e verificada por HTTP.
 
 ## Contexto
 

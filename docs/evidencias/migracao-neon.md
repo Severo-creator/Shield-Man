@@ -1,7 +1,5 @@
 # Migrações aplicadas no Neon
 
-Data do registro: 30/11/2026.
-
 Origem: saída do PowerShell fornecida pelo responsável pelo projeto após executar a tarefa contra o banco Neon. O registro abaixo contém o comando e o resultado final, sem valores de conexão ou senha.
 
 ```text

@@ -1,7 +1,5 @@
 # ADR 0001 Geração de NPCs em serviço Go
 
-Data: 30/11/2026.
-
 Estado: implementada.
 
 ## Contexto
