@@ -3,7 +3,7 @@ S0: https://youtu.be/pYMCCR2AIIo
 
 S1: https://youtu.be/T63QQwjR2Ro
 
-S2:
+S2: https://youtu.be/YrwFLBi1j18
 
 # ShieldMan
 
