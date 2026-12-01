@@ -5,7 +5,26 @@ S1: https://youtu.be/T63QQwjR2Ro
 
 # ShieldMan
 
-Primeiras classes do projeto, em Java 21. O modelo representa as três áreas das telas descritas nos PDFs.
+O ShieldMan é uma API para ajudar mestres de RPG a organizar os escudos de suas campanhas. Cada escudo reúne uma biblioteca de informações no NavInfo e um painel de blocos com posição e tamanho próprios. Os conteúdos incluem documentos, tabelas de consulta, tabelas de sorteio e bancos de nomes.
+
+A API principal usa Java 21 com Quarkus e PostgreSQL. Um microserviço Go gera NPCs a partir de listas de primeiros nomes, sobrenomes e ocupações, chamado pela API por gRPC. A demonstração das operações fica disponível pela Swagger UI; a conexão do protótipo visual ao backend é uma etapa posterior.
+
+## Arquitetura dos serviços
+
+O diagrama representa a execução local, com os três serviços no Docker Compose:
+
+```mermaid
+flowchart LR
+    C["Swagger / cliente HTTP"] -->|"HTTP / JSON"| A["API Java (Quarkus)"]
+    A -->|"SQL / JDBC"| B["PostgreSQL"]
+    A -->|"gRPC / Protobuf"| G["Gerador de NPCs (Go)"]
+```
+
+Na publicação atual, a API está no Render e o PostgreSQL está no Neon. O serviço Go é demonstrado localmente. As decisões estão registradas na [ADR 0001, geração de NPCs em Go](docs/decisoes/0001-geracao-npcs-go.md) e na [ADR 0002, implantação](docs/decisoes/0002-implantacao-neon-render.md). O [registro de uso de IA](docs/uso-de-ia.md) descreve as atividades assistidas e os pontos de revisão do grupo.
+
+## Modelo do projeto
+
+O modelo representa as três áreas das telas descritas nos PDFs.
 
 | Área da tela | Classe e responsabilidade |
 | --- | --- |
@@ -165,3 +184,7 @@ O PostgreSQL do projeto usa a porta **5433 no computador** e 5432 dentro do Dock
 ## Domínio Go para geração de NPCs
 
 O módulo `service/gerador-nomes` expõe um servidor gRPC em `127.0.0.1:50051`, com `BancoNomes`, `PrimeiroNome`, `Sobrenome`, `Ocupacao`, `NPC` e `GeradorNPC`. Execute `docker compose up -d --build nomes` para iniciar e `docker compose run --rm testar-nomes` para realizar uma chamada real. Consulte [os modelos, regras, exemplos e comandos de teste](service/gerador-nomes/README.md). O [contrato gRPC compartilhado](protos/README.md) define a operação `Gerar` com as três listas de entrada e os dados do NPC na resposta. A API Java chama esse serviço em `POST /npcs/gerar` e `POST /escudos/{escudoId}/infogramas/{id}/npc`; veja [os exemplos e a configuração da integração](docs/integracao-go.md).
+
+## Licença
+
+Os termos de uso do código e dos conteúdos originais estão em [LICENSE](LICENSE). Eles permitem consulta, cópia local e execução exclusivamente para estudo, avaliação e pesquisa acadêmica. Outros usos estão sujeitos às condições e autorizações definidas nesse arquivo. Componentes de terceiros mantêm suas próprias licenças.
