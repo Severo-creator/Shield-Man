@@ -6,12 +6,14 @@ Os pacotes Java partem de `src/main/java/com/equipe/shieldman`:
 domain/
   model/          Objetos e regras: Mestre, Escudo, Painel, Infograma etc.
   repository/     Interfaces: MestreRepository, EscudoRepository e ConteudoRepository.
+  service/        Porta de geração de NPCs, sem dependência de gRPC.
 application/      Casos de uso, validação de entrada e exceções da aplicação.
 api/              Adaptadores HTTP: rotas, pedidos, respostas e erros HTTP.
 infra/
   persistence/    Adaptadores PostgreSQL: JPA, Panache e conversões.
   memory/         Adaptadores em memória usados nos testes sem banco.
   config/         Montagem dos casos de uso pelo CDI do Quarkus.
+  grpc/           Adaptador do cliente gRPC que chama o serviço Go.
 ```
 
 ## Direção das dependências
@@ -36,6 +38,8 @@ infra/config → application e interfaces do domínio
 Uma alteração no banco ou no transporte HTTP não exige adicionar dependências dessas tecnologias ao domínio.
 
 Na geração de NPCs, `domain.service.GeradorNPC` é a porta de saída e `infra/grpc/GeradorNPCGrpcAdapter` chama o Go. `application.GerarNPC` depende dessa porta e do repositório de conteúdos, sem importar gRPC. `NPCResource` e a rota do banco de nomes convertem os pedidos HTTP. As classes geradas do contrato ficam no build, fora do domínio.
+
+A [ADR 0001](decisoes/0001-geracao-npcs-go.md) registra a decisão de separar a geração em Go e seus custos. A [ADR 0002](decisoes/0002-implantacao-neon-render.md) registra a implantação. O diagrama dos serviços está no [README](../README.md#arquitetura-dos-serviços).
 
 ## O que mudou
 

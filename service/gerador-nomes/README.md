@@ -2,6 +2,8 @@
 
 O microsserviço Go expõe o domínio pela operação gRPC `shieldman.nomes.v1.GeradorNPC/Gerar`. O domínio continua usando somente a biblioteca padrão; as dependências de gRPC ficam nos adaptadores e nos executáveis. Em Go, os modelos são `structs` com métodos.
 
+A [ADR 0001](../../docs/decisoes/0001-geracao-npcs-go.md) registra a responsabilidade, os motivos da separação, as alternativas consideradas e os custos de manter o processo separado da API.
+
 ## Iniciar e fazer uma chamada
 
 Com Docker Desktop aberto, execute no PowerShell:
